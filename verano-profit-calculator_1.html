@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verano Margin & Profit Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0a1f33;
+    --navy-2:#0e2a44;
+    --navy-line:#1d3a55;
+    --gold:#c9a84c;
+    --gold-soft:#d8bd6e;
+    --warm:#faf7f2;
+    --warm-2:#f1ece1;
+    --ink:#0a1f33;
+    --muted:#7d8794;
+    --muted-light:#9fb0c0;
+    --good:#3f7d5c;
+    --bad:#b05446;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:'DM Sans',sans-serif;
+    background:
+      radial-gradient(1200px 600px at 80% -10%, #143452 0%, transparent 60%),
+      linear-gradient(160deg,#0a1f33 0%,#081826 100%);
+    color:var(--warm);
+    min-height:100vh;
+    padding:40px 24px 64px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1120px;margin:0 auto;}
+  header{margin-bottom:34px;}
+  .eyebrow{
+    font-size:12px;letter-spacing:.32em;text-transform:uppercase;
+    color:var(--gold);margin-bottom:10px;
+  }
+  h1{
+    font-family:'Cormorant Garamond',serif;font-weight:500;
+    font-size:clamp(34px,5vw,52px);line-height:1.02;letter-spacing:.01em;
+  }
+  h1 em{font-style:italic;color:var(--gold-soft);}
+  .sub{color:var(--muted-light);margin-top:10px;font-size:15px;max-width:60ch;}
+
+  .grid{display:grid;grid-template-columns:1fr 1.05fr;gap:24px;align-items:start;}
+  @media(max-width:880px){.grid{grid-template-columns:1fr;}}
+
+  /* input card */
+  .card{
+    background:var(--warm);color:var(--ink);
+    border-radius:14px;padding:26px 26px 8px;
+    box-shadow:0 24px 60px rgba(0,0,0,.35);
+  }
+  .group-title{
+    font-size:11px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--gold);font-weight:600;
+    padding-bottom:10px;margin:22px 0 4px;border-bottom:1px solid var(--warm-2);
+  }
+  .group-title:first-of-type{margin-top:4px;}
+  .row{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:14px;padding:11px 0;border-bottom:1px solid #efe9dd;
+  }
+  .row:last-child{border-bottom:none;}
+  .row label{font-size:14px;color:#33414f;line-height:1.25;flex:1;}
+  .row label small{display:block;color:var(--muted);font-size:11.5px;margin-top:1px;}
+  .field{position:relative;display:flex;align-items:center;}
+  .field .affix{position:absolute;font-size:13px;color:var(--muted);pointer-events:none;}
+  .field .affix.pre{left:11px;}
+  .field .affix.suf{right:11px;}
+  input[type=number]{
+    width:118px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;
+    color:var(--ink);background:#fff;border:1px solid #e2dbcb;border-radius:8px;
+    padding:9px 11px;text-align:right;
+  }
+  input.pre-pad{padding-left:22px;}
+  input.suf-pad{padding-right:24px;}
+  input[type=number]:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,76,.18);}
+  input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+
+  /* results */
+  .results{display:flex;flex-direction:column;gap:18px;}
+  .panel{
+    background:var(--navy-2);border:1px solid var(--navy-line);
+    border-radius:14px;padding:22px 24px;
+  }
+  .panel h2{
+    font-family:'DM Sans',sans-serif;font-size:11px;letter-spacing:.22em;
+    text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:16px;
+  }
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 20px;}
+  .stat .k{font-size:12px;color:var(--muted-light);letter-spacing:.02em;margin-bottom:3px;}
+  .stat .v{font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:600;line-height:1;}
+  .stat .v.gold{color:var(--gold-soft);}
+  .stat .v.pos{color:#7fc7a0;}
+  .stat .v.neg{color:#e08a78;}
+  .stat .note{font-size:11.5px;color:var(--muted);margin-top:4px;}
+
+  /* break-even meter */
+  .meter-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;}
+  .meter-head .be{font-size:13px;color:var(--muted-light);}
+  .meter-head .be b{color:var(--gold-soft);font-weight:600;}
+  .meter{
+    position:relative;height:46px;border-radius:9px;overflow:hidden;
+    background:linear-gradient(90deg,#2a1c1c,#1a2a38);border:1px solid var(--navy-line);
+  }
+  .meter-fill{position:absolute;top:0;left:0;height:100%;
+    background:linear-gradient(90deg,rgba(201,168,76,.25),rgba(201,168,76,.55));
+    transition:width .25s ease;}
+  .meter-be{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--gold);
+    box-shadow:0 0 10px rgba(201,168,76,.8);transition:left .25s ease;}
+  .meter-be span{position:absolute;top:-20px;left:50%;transform:translateX(-50%);
+    font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);white-space:nowrap;}
+  .meter-label{position:absolute;top:50%;left:14px;transform:translateY(-50%);
+    font-size:13px;font-weight:600;color:var(--warm);text-shadow:0 1px 3px rgba(0,0,0,.5);}
+
+  .slider-row{display:flex;align-items:center;gap:16px;margin-top:18px;}
+  .slider-row .sv{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:600;color:var(--gold-soft);min-width:70px;}
+  input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:4px;border-radius:4px;
+    background:var(--navy-line);outline:none;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;
+    background:var(--gold);cursor:pointer;border:3px solid var(--navy-2);box-shadow:0 2px 8px rgba(0,0,0,.4);}
+  input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--gold);
+    cursor:pointer;border:3px solid var(--navy-2);}
+
+  /* scenario table */
+  table{width:100%;border-collapse:collapse;font-size:14px;}
+  th,td{text-align:right;padding:11px 8px;border-bottom:1px solid var(--navy-line);}
+  th:first-child,td:first-child{text-align:left;}
+  thead th{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted-light);font-weight:600;}
+  tbody td{color:var(--warm);font-variant-numeric:tabular-nums;}
+  tbody tr.cur{background:rgba(201,168,76,.08);}
+  tbody tr.cur td:first-child{color:var(--gold-soft);font-weight:600;}
+  .tnum{font-variant-numeric:tabular-nums;}
+  .pos{color:#7fc7a0;}.neg{color:#e08a78;}
+
+  footer{margin-top:30px;color:var(--muted);font-size:12.5px;line-height:1.6;}
+  footer b{color:var(--muted-light);font-weight:600;}
+  .reset{margin-top:18px;background:none;border:1px solid var(--navy-line);color:var(--muted-light);
+    font-family:'DM Sans',sans-serif;font-size:12px;letter-spacing:.1em;text-transform:uppercase;
+    padding:9px 16px;border-radius:8px;cursor:pointer;}
+  .reset:hover{border-color:var(--gold);color:var(--gold-soft);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Verano Watches</div>
+    <h1>Margin &amp; <em>Profit</em> Calculator</h1>
+    <p class="sub">Model a branded batch from order to sell-through. Every figure is editable. The defaults are rough placeholders, so replace them with your real supplier quote, fees, and ad numbers.</p>
+  </header>
+
+  <div class="grid">
+    <!-- INPUTS -->
+    <div class="card">
+      <div class="group-title">The order &middot; paid upfront</div>
+
+      <div class="row">
+        <label>Order quantity<small>Minimum 50 for customization</small></label>
+        <div class="field"><input type="number" id="qty" value="50" min="1" step="1"></div>
+      </div>
+      <div class="row">
+        <label>Supplier cost per watch</label>
+        <div class="field"><span class="affix pre">$</span><input class="pre-pad" type="number" id="unitCost" value="22" min="0" step="0.5"></div>
+      </div>
+      <div class="row">
+        <label>One-time customization / branding fee<small>Logo, dial, caseback setup</small></label>
+        <div class="field"><span class="affix pre">$</span><input class="pre-pad" type="number" id="custom" value="100" min="0" step="10"></div>
+      </div>
+      <div class="row">
+        <label>Inbound freight (whole order)</label>
+        <div class="field"><span class="affix pre">$</span><input class="pre-pad" type="number" id="freight" value="180" min="0" step="10"></div>
+      </div>
+      <div class="row">
+        <label>Import duty rate<small>% of goods value</small></label>
+        <div class="field"><input class="suf-pad" type="number" id="duty" value="4" min="0" step="0.5"><span class="affix suf">%</span></div>
+      </div>
+      <div class="row">
+        <label>Branded packaging per watch</label>
+        <div class="field"><span class="affix pre">$</span><input class="pre-pad" type="number" id="pack" value="3" min="0" step="0.5"></div>
+      </div>
+      <div class="row">
+        <label>Other one-time costs<small>Sample, insurance, etc.</small></label>
+        <div class="field"><span class="affix pre">$</span><input class="pre-pad" type="number" id="other" value="0" min="0" step="10"></div>
+      </div>
+
+      <div class="group-title">Each sale &middot; variable</div>
+
+      <div class="row">
+        <label>Selling price</label>
+        <div class="field"><span class="affix pre">$</span><input class="pre-pad" type="number" id="price" value="89" min="0" step="1"></div>
+      </div>
+      <div class="row">
+        <label>Average discount<small>Promos, codes</small></label>
+        <div class="field"><input class="suf-pad" type="number" id="discount" value="0" min="0" step="1"><span class="affix suf">%</span></div>
+      </div>
+      <div class="row">
+        <label>Payment processing<small>Shopify ~2.9%, TikTok Shop higher</small></label>
+        <div class="field"><input class="suf-pad" type="number" id="procPct" value="2.9" min="0" step="0.1"><span class="affix suf">%</span></div>
+      </div>
+      <div class="row">
+        <label>Processing flat fee<small>Per transaction</small></label>
+        <div class="field"><span class="affix pre">$</span><input class="pre-pad" type="number" id="procFlat" value="0.30" min="0" step="0.05"></div>
+      </div>
+      <div class="row">
+        <label>Shipping to customer</label>
+        <div class="field"><span class="affix pre">$</span><input class="pre-pad" type="number" id="shipOut" value="6" min="0" step="0.5"></div>
+      </div>
+      <div class="row">
+        <label>Fulfillment / mailer per order</label>
+        <div class="field"><span class="affix pre">$</span><input class="pre-pad" type="number" id="fulfill" value="1" min="0" step="0.25"></div>
+      </div>
+      <div class="row">
+        <label>Ad spend per sale (CAC)<small>Total ad cost &divide; sales</small></label>
+        <div class="field"><span class="affix pre">$</span><input class="pre-pad" type="number" id="cac" value="15" min="0" step="1"></div>
+      </div>
+      <div class="row">
+        <label>Return rate</label>
+        <div class="field"><input class="suf-pad" type="number" id="returns" value="5" min="0" step="1"><span class="affix suf">%</span></div>
+      </div>
+
+      <button class="reset" id="reset">Reset to defaults</button>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="results">
+      <div class="panel">
+        <h2>Per watch</h2>
+        <div class="stat-grid">
+          <div class="stat"><div class="k">Landed cost</div><div class="v gold" id="o-landed">$0</div><div class="note">All-in cost of one watch</div></div>
+          <div class="stat"><div class="k">Net profit / watch</div><div class="v" id="o-netunit">$0</div><div class="note">After fees, shipping, ads</div></div>
+          <div class="stat"><div class="k">Net margin</div><div class="v" id="o-margin">0%</div><div class="note">Profit &divide; price</div></div>
+          <div class="stat"><div class="k">Contribution / sale</div><div class="v gold" id="o-contrib">$0</div><div class="note">Before batch cost</div></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>The batch</h2>
+        <div class="stat-grid">
+          <div class="stat"><div class="k">Upfront cash needed</div><div class="v gold" id="o-invest">$0</div><div class="note">To place the order</div></div>
+          <div class="stat"><div class="k">Break-even</div><div class="v gold" id="o-beunits">0</div><div class="note" id="o-bepct">0% of batch</div></div>
+        </div>
+
+        <div style="margin-top:22px;">
+          <div class="meter-head">
+            <div class="be">Break-even at <b id="be-marker-label">0</b> watches</div>
+            <div class="be" id="be-status"></div>
+          </div>
+          <div class="meter">
+            <div class="meter-fill" id="meter-fill"></div>
+            <div class="meter-be" id="meter-be"><span>break-even</span></div>
+            <div class="meter-label" id="meter-label">0 sold</div>
+          </div>
+          <div class="slider-row">
+            <input type="range" id="sellthru" min="0" max="100" value="100" step="2">
+            <div class="sv" id="sellthru-val">100%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Profit at this scenario</h2>
+        <div class="stat-grid">
+          <div class="stat"><div class="k">Watches sold</div><div class="v" id="s-units">0</div></div>
+          <div class="stat"><div class="k">Revenue</div><div class="v" id="s-rev">$0</div></div>
+          <div class="stat"><div class="k">Net profit</div><div class="v" id="s-profit">$0</div></div>
+          <div class="stat"><div class="k">Return on batch</div><div class="v" id="s-roi">0%</div></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Sell-through scenarios</h2>
+        <table>
+          <thead><tr><th>Sell-through</th><th>Sold</th><th>Revenue</th><th>Net profit</th><th>ROI</th></tr></thead>
+          <tbody id="scenario-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <b>How the math works.</b> Upfront cash = (supplier cost &times; qty) + customization + freight + duty + packaging + other. Landed cost per watch spreads that across the batch. Each sale earns its price minus discount, processing, shipping, fulfillment, and ad spend; returns are applied as a haircut on net revenue (refunded orders, restocking not counted, so figures are slightly conservative). Break-even is how many watches recover the full upfront cost. These are planning estimates, not accounting or tax figures.
+  </footer>
+</div>
+
+<script>
+(function(){
+  var ids=['qty','unitCost','custom','freight','duty','pack','other','price','discount','procPct','procFlat','shipOut','fulfill','cac','returns'];
+  var defaults={};
+  ids.forEach(function(id){defaults[id]=document.getElementById(id).value;});
+
+  function num(id){var v=parseFloat(document.getElementById(id).value);return isNaN(v)?0:v;}
+  function money(n){
+    var neg=n<0;n=Math.abs(n);
+    var s='$'+n.toLocaleString('en-US',{minimumFractionDigits:(n%1===0?0:2),maximumFractionDigits:2});
+    return neg?'-'+s:s;
+  }
+  function pct(n){return (n>=0?'':'')+n.toFixed(n%1===0?0:1)+'%';}
+
+  function calc(){
+    var qty=Math.max(1,Math.round(num('qty')));
+    var unitCost=num('unitCost'), custom=num('custom'), freight=num('freight');
+    var dutyRate=num('duty'), pack=num('pack'), other=num('other');
+    var price=num('price'), discount=num('discount'), procPct=num('procPct'), procFlat=num('procFlat');
+    var shipOut=num('shipOut'), fulfill=num('fulfill'), cac=num('cac'), returns=num('returns');
+
+    // upfront / batch
+    var goods=unitCost*qty;
+    var duty=goods*dutyRate/100;
+    var invest=goods+custom+freight+duty+pack*qty+other;
+    var landed=invest/qty;
+
+    // per-sale
+    var charged=price*(1-discount/100);                 // what customer pays
+    var processing=charged*procPct/100+procFlat;
+    var perSaleVar=processing+shipOut+fulfill+cac;
+    var effRev=charged*(1-returns/100);                 // revenue kept after refunds
+    var contrib=effRev-perSaleVar;                      // cash back per sale (batch cost is sunk)
+    var netUnit=contrib-landed;                         // true profit per watch, all-in
+    var margin=price>0?netUnit/price*100:0;
+
+    // break-even
+    var beUnits=contrib>0?Math.ceil(invest/contrib):Infinity;
+    var bePct=contrib>0?Math.min(100,beUnits/qty*100):Infinity;
+
+    // outputs - per watch
+    document.getElementById('o-landed').textContent=money(landed);
+    var nu=document.getElementById('o-netunit');nu.textContent=money(netUnit);nu.className='v '+(netUnit>=0?'pos':'neg');
+    var mg=document.getElementById('o-margin');mg.textContent=pct(margin);mg.className='v '+(margin>=0?'pos':'neg');
+    document.getElementById('o-contrib').textContent=money(contrib);
+
+    // outputs - batch
+    document.getElementById('o-invest').textContent=money(invest);
+    document.getElementById('o-beunits').textContent=isFinite(beUnits)?beUnits+' watches':'—';
+    document.getElementById('o-bepct').textContent=isFinite(beUnits)?(Math.min(100,Math.round(beUnits/qty*100))+'% of batch'):'never at this price';
+    document.getElementById('be-marker-label').textContent=isFinite(beUnits)?beUnits:'—';
+
+    // meter
+    var sell=num('sellthru');
+    var unitsSold=Math.round(qty*sell/100);
+    var fillPct=Math.min(100,sell);
+    document.getElementById('meter-fill').style.width=fillPct+'%';
+    var bePos=isFinite(bePct)?Math.min(100,bePct):101;
+    var beEl=document.getElementById('meter-be');
+    beEl.style.left=bePos+'%';
+    beEl.style.display=isFinite(bePct)?'block':'none';
+    document.getElementById('meter-label').textContent=unitsSold+' sold';
+    var status=document.getElementById('be-status');
+    if(!isFinite(beUnits)){status.textContent='Unprofitable per unit';status.style.color='#e08a78';}
+    else if(unitsSold>=beUnits){status.textContent='Past break-even';status.style.color='#7fc7a0';}
+    else{status.textContent=(beUnits-unitsSold)+' more to break even';status.style.color='#d8bd6e';}
+
+    // scenario (current)
+    var rev=charged*unitsSold;
+    var profit=contrib*unitsSold-invest;
+    var roi=invest>0?profit/invest*100:0;
+    document.getElementById('s-units').textContent=unitsSold;
+    document.getElementById('s-rev').textContent=money(rev);
+    var sp=document.getElementById('s-profit');sp.textContent=money(profit);sp.className='v '+(profit>=0?'pos':'neg');
+    var sr=document.getElementById('s-roi');sr.textContent=pct(roi);sr.className='v '+(roi>=0?'pos':'neg');
+    document.getElementById('sellthru-val').textContent=Math.round(sell)+'%';
+
+    // scenario table
+    var rows=[50,75,100];
+    var curRow=Math.round(sell);
+    if([50,75,100].indexOf(curRow)===-1){rows.push(curRow);rows.sort(function(a,b){return a-b;});}
+    var body=document.getElementById('scenario-body');body.innerHTML='';
+    rows.forEach(function(s){
+      var u=Math.round(qty*s/100);
+      var r=charged*u;
+      var p=contrib*u-invest;
+      var roiR=invest>0?p/invest*100:0;
+      var tr=document.createElement('tr');
+      if(s===curRow)tr.className='cur';
+      tr.innerHTML='<td>'+s+'%</td><td class="tnum">'+u+'</td><td class="tnum">'+money(r)+
+        '</td><td class="tnum '+(p>=0?'pos':'neg')+'">'+money(p)+
+        '</td><td class="tnum '+(roiR>=0?'pos':'neg')+'">'+pct(roiR)+'</td>';
+      body.appendChild(tr);
+    });
+  }
+
+  ids.concat(['sellthru']).forEach(function(id){
+    document.getElementById(id).addEventListener('input',calc);
+  });
+  document.getElementById('reset').addEventListener('click',function(){
+    ids.forEach(function(id){document.getElementById(id).value=defaults[id];});
+    document.getElementById('sellthru').value=100;
+    calc();
+  });
+  calc();
+})();
+</script>
+</body>
+</html>
